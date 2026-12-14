@@ -1,0 +1,166 @@
+{
+  "site": {
+    "name": "Felix Malombe",
+    "brandSubtitle": "EDUCATION & INNOVATION",
+    "tagline": "Education leadership for a changing Africa.",
+    "shareImage": "https://felix-malombe-portfolio-2026.vopondo51.chatgpt.site/assets/felix-cutout.png",
+    "email": "felixmalombe@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/felixmalombe/",
+    "newsletter": "https://www.linkedin.com/newsletters/7415787194394771456/",
+    "xHandle": "felmalo",
+    "bookButton": "Book Felix",
+    "copyright": "© 2026 Felix Malombe"
+  },
+  "home": {
+    "metaTitle": "Felix Malombe | Education Leadership for a Changing Africa",
+    "metaDescription": "Felix Malombe is an education leader, speaker and school innovation strategist working across Africa.",
+    "heroTitle": "Felix Malombe",
+    "heroText": "Education leadership for a changing Africa.",
+    "portrait": { "src": "assets/felix-cutout.png", "alt": "Felix Malombe" },
+    "focusHeading": "Areas of focus",
+    "focusAreas": [
+      {
+        "label": "Leadership",
+        "title": "School leadership",
+        "text": "Helping school leaders put technology strategy and digital learning into practice.",
+        "image": { "src": "assets/aisa-gathering.jpeg", "alt": "Participants gathered in front of an AISA banner" },
+        "caption": "An AISA gathering"
+      },
+      {
+        "label": "AI & STEAM",
+        "title": "AI literacy and STEAM",
+        "text": "Helping schools make thoughtful decisions about technology and build practical skills in the classroom.",
+        "image": { "src": "assets/steamlabs-workshop.jpeg", "alt": "Presenter and participants working with laptops at a STEAMLabs session" },
+        "caption": "A STEAMLabs coding session"
+      },
+      {
+        "label": "Educator development",
+        "title": "Educator development",
+        "text": "Working with teachers and school leaders to put new ideas into practice.",
+        "image": { "src": "assets/educator-workshop.png", "alt": "Workshop participants around tables with facilitators and activity boards" },
+        "caption": "A collaborative workshop"
+      }
+    ],
+    "trackRecord": {
+      "eyebrow": "TRACK RECORD",
+      "heading": "Work across learning communities.",
+      "cards": [
+        { "title": "School leadership", "text": "Technology strategy and digital learning in international school settings.", "image": { "src": "assets/educator-workshop.png", "alt": "Workshop participants around tables with facilitators and activity boards" } },
+        { "title": "Continental networks", "text": "Programmes and communities of practice that help schools learn from one another.", "image": { "src": "assets/event-conversation.jpeg", "alt": "Three event attendees gathered at a table" } },
+        { "title": "Educator development", "text": "Practical learning through STEAMLabs Africa and Africa’s Educators.", "image": { "src": "assets/steamlabs-workshop.jpeg", "alt": "Presenter and participants working with laptops at a STEAMLabs session" } },
+        { "title": "Speaking & convening", "text": "Keynotes, panels and conversations on the future of education.", "image": { "src": "assets/panel-discussion.jpeg", "alt": "Five panellists seated on stage with microphones" } }
+      ]
+    },
+    "partnerships": {
+      "eyebrow": "PARTNERSHIPS",
+      "heading": "Connecting people who shape education.",
+      "lede": "Felix works across public agencies, schools and global organisations to put ideas into practice.",
+      "cards": [
+        { "title": "Public education", "text": "Ministries of education, teacher service commissions and public agencies." },
+        { "title": "Global learning partners", "text": "Raspberry Pi Foundation, Micro:bit Educational Foundation and Microsoft." },
+        { "title": "School networks", "text": "AISA, Africa’s Educators and international school communities." },
+        { "title": "Implementation", "text": "AI literacy, STEAM education, teacher development and digital citizenship." }
+      ]
+    },
+    "closing": {
+      "eyebrow": "START HERE",
+      "heading": "Let’s work together.",
+      "lede": "Bring Felix in for a keynote, a school technology review, or a workshop for your team.",
+      "primaryButton": "Start a conversation",
+      "secondaryLink": "Explore services",
+      "image": { "src": "assets/event-exchange.jpeg", "alt": "Two attendees in conversation at an indoor event" }
+    }
+  },
+  "profile": {
+    "metaTitle": "Profile | Felix Malombe",
+    "metaDescription": "Explore Felix Malombe’s school leadership, portfolio, public voice, recognition and credentials.",
+    "eyebrow": "THE PROFILE",
+    "heading": "Experience, leadership and impact.",
+    "lede": "Explore the institutions, programmes and communities that have shaped Felix’s work.",
+    "overview": {
+      "heading": "Purpose, learning and innovation.",
+      "text": "Felix brings together school leadership, technology strategy and educator development. He founded STEAMLabs Africa and speaks on how schools can respond to changes in technology with clarity and purpose."
+    },
+    "leadership": {
+      "heading": "School leadership and technology.",
+      "roles": [
+        { "organisation": "International Community School of Abidjan", "role": "Director of Technology & Innovation", "dates": "Aug 2025 – Present" },
+        { "organisation": "Peponi Schools", "role": "Head of Digital Learning & Innovation", "dates": "Jul 2024 – Aug 2025" },
+        { "organisation": "Association of International Schools in Africa", "role": "Transformative Technology / Innovative Schools Programme Manager", "dates": "Mar 2023 – Dec 2025" },
+        { "organisation": "Rusinga Schools Nairobi", "role": "EdTech and Innovation Lead", "dates": "Sep 2022 – Jun 2024" },
+        { "organisation": "Crawford International School Kenya", "role": "IT Manager & Technology Integration Specialist", "dates": "Sep 2018 – Sep 2022" },
+        { "organisation": "Hillcrest International School", "role": "ICT System Administrator / Computing Teacher", "dates": "Sep 2014 – Jul 2018" }
+      ]
+    },
+    "portfolio": {
+      "heading": "Platforms and programmes.",
+      "cards": [
+        { "title": "STEAMLabs Africa", "text": "STEAM, coding, AI literacy and educator development.", "linkLabel": "", "linkUrl": "" },
+        { "title": "International school leadership", "text": "Technology and learning strategy for international schools.", "linkLabel": "", "linkUrl": "" },
+        { "title": "Africa’s Educators", "text": "A professional community for educators.", "linkLabel": "", "linkUrl": "" },
+        { "title": "Lead & Learn with Malombe", "text": "", "linkLabel": "Read the newsletter", "linkUrl": "https://www.linkedin.com/newsletters/7415787194394771456/" }
+      ]
+    },
+    "publicVoice": {
+      "heading": "Speaking and writing.",
+      "cards": [
+        { "title": "AI, policy and innovation", "text": "Conversations on AI literacy, governance and innovation in schools.", "linkLabel": "View LinkedIn post", "linkUrl": "https://www.linkedin.com/posts/felixmalombe_policies-ai-innovation-share-7286029856625020928-UJXO/" },
+        { "title": "EdTech Landscape Panel", "text": "Panel contribution with CIO Africa / dx5ve.", "linkLabel": "View LinkedIn post", "linkUrl": "https://www.linkedin.com/posts/felixmalombe_last-year2023-in-the-month-of-february-share-7167015296325541888-rWXm/" },
+        { "title": "Conferences, Summits & Webinars", "text": "Keynotes, panels and moderated conversations on education transformation, technology leadership and African innovation.", "linkLabel": "", "linkUrl": "" },
+        { "title": "Teacher & School Leader Development", "text": "Workshops on digital pedagogy, STEAM, AI literacy and school innovation.", "linkLabel": "", "linkUrl": "" }
+      ],
+      "features": [
+        { "title": "Featured conversation", "text": "Education leadership, innovation and transformation.", "list": [], "linkLabel": "Watch on YouTube", "linkUrl": "https://www.youtube.com/watch?v=Gx1Nxy26I10" },
+        { "title": "Lead & Learn with Malombe", "text": "Topics from the original portfolio", "list": ["AI Governance in Schools", "Human Intelligence Before Artificial Intelligence", "Why Africa Must Lead in AI Education", "Digital Citizenship as a Movement"], "linkLabel": "Read the newsletter", "linkUrl": "https://www.linkedin.com/newsletters/7415787194394771456/" }
+      ]
+    },
+    "recognition": {
+      "heading": "Recognition for education and STEAM.",
+      "items": [
+        { "title": "Top 10 Finalist", "text": "Africa Education Medal", "linkLabel": "Read the CIO Africa feature", "linkUrl": "https://cioafrica.co/felix-malombe-named-among-top-10-finalists-for-africa-educational-medal/", "tag": "Recognition" },
+        { "title": "International STEAM Competition Award", "text": "STEAMEX Exhibition Centre, China", "linkLabel": "", "linkUrl": "", "tag": "Award" },
+        { "title": "Speaking & Thought Leadership", "text": "Invitations to speak and moderate on technology leadership, AI, governance and education in Africa.", "linkLabel": "", "linkUrl": "", "tag": "" }
+      ]
+    },
+    "credentials": {
+      "heading": "Academic and professional credentials.",
+      "items": [
+        { "institution": "Daystar University", "qualification": "Master’s in Education Leadership and Policy Studies" },
+        { "institution": "JKUAT", "qualification": "MSc in ICT Integration and Instructional Design" },
+        { "institution": "Kenyatta University", "qualification": "Postgraduate Diploma in Education; BSc in Computer Engineering" },
+        { "institution": "ISTE", "qualification": "ISTE Certification" },
+        { "institution": "Harvard University", "qualification": "Certificate in Leading Learning" }
+      ]
+    }
+  },
+  "engage": {
+    "metaTitle": "Engage Felix | Felix Malombe",
+    "metaDescription": "Book Felix Malombe for speaking, school innovation advisory, IT leadership and educator development.",
+    "eyebrow": "ENGAGE FELIX",
+    "heading": "Practical support for education leaders.",
+    "lede": "Bring Felix into a conversation, a workshop or a longer engagement with your school or organisation.",
+    "services": [
+      { "title": "Speaking & Moderation", "text": "Keynotes, panel moderation, webinars, fireside chats and event topic framing.", "price": "USD 500", "details": "Virtual or in-person, subject to availability" },
+      { "title": "IT Director as a Service", "text": "Technology strategy and roadmaps, infrastructure and cybersecurity reviews, budgeting, procurement, vendor management, data protection and governance.", "price": "USD 1,500 / month", "details": "Limited retainer slots, monthly or termly" },
+      { "title": "School Innovation Advisory", "text": "Digital transformation reviews, AI readiness and leadership workshops.", "price": "USD 750 / session", "details": "For schools, boards and leadership teams" },
+      { "title": "Educator & Leadership Development", "text": "Teacher development, AI literacy, digital citizenship, STEAM workshops and leadership pathways.", "price": "USD 1,000 / workshop", "details": "Half-day, full-day or multi-session" }
+    ],
+    "note": "Final fees depend on scope, preparation, location and delivery format.",
+    "closing": {
+      "eyebrow": "YOUR NEXT STEP",
+      "heading": "Request a tailored proposal.",
+      "button": "Request a proposal"
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact | Felix Malombe",
+    "metaDescription": "Contact Felix Malombe for speaking, education advisory, partnerships and media enquiries.",
+    "eyebrow": "CONTACT FELIX",
+    "heading": "Start a meaningful conversation.",
+    "lede": "Tell Felix what you’re planning and what you’d like your audience or organisation to take away.",
+    "detailsHeading": "Get in touch.",
+    "formHeading": "Request a proposal.",
+    "otherEnquiryTypes": ["Media interviews and podcasts", "Partnerships and programme collaboration", "Other"],
+    "briefHelp": "Include the audience, date, location and outcomes if you know them."
+  }
+}

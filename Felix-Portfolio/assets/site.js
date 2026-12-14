@@ -2,12 +2,6 @@ const menu=document.querySelector('.menu');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));document.querySelector('#main-nav').classList.toggle('open',!open)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){menu.click();menu.focus()}});
 const focus = document.querySelector('.focus-areas');
-const scenes = [
- ['School leadership', 'Helping school leaders put technology strategy and digital learning into practice.'],
- ['AI literacy and STEAM', 'Helping schools make thoughtful decisions about technology and build practical skills in the classroom.'],
- ['Educator development', 'Working with teachers and school leaders to put new ideas into practice.']
-];
-
 if (focus) {
  const buttons = focus.querySelectorAll('[data-slide]');
  const copy = focus.querySelector('.scene-copy');
@@ -24,7 +18,11 @@ if (focus) {
     option.setAttribute('aria-pressed', String(option === button));
    }
 
-   [heading.textContent, description.textContent] = scenes[Number(slide)];
+   heading.textContent = button.dataset.title;
+   description.textContent = button.dataset.text;
+   focus.querySelectorAll('.focus-photos figure').forEach((figure, i) => {
+    figure.classList.toggle('is-active', String(i) === slide);
+   });
    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     copy.animate(
      [{opacity: .25, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}],
@@ -37,13 +35,13 @@ if (focus) {
 const form=document.querySelector('#enquiry');
 if(form){
  const type=new URLSearchParams(location.search).get('engagement');
- if(['1','2','3','4'].includes(type))form.elements.type.value=type;
+ if(type&&[...form.elements.type.options].some(o=>o.value&&o.value===type))form.elements.type.value=type;
  form.addEventListener('submit',e=>{
   e.preventDefault();
   const {type,org,brief}=form.elements;
   const topic=type.selectedOptions[0].textContent;
   const body='Hello Felix,\n\nI’m interested in '+topic+'.\n\nOrganisation: '+org.value+'\n\n'+brief.value+'\n\nThank you.';
-  location.href='mailto:felixmalombe@gmail.com?subject='+encodeURIComponent('Engagement enquiry: '+topic)+'&body='+encodeURIComponent(body);
+  location.href='mailto:'+(form.dataset.email||'felixmalombe@gmail.com')+'?subject='+encodeURIComponent('Engagement enquiry: '+topic)+'&body='+encodeURIComponent(body);
  });
 }
 

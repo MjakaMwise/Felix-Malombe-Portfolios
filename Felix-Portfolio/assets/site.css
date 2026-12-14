@@ -200,9 +200,7 @@ html:has(.hero) footer { scroll-snap-align: end; }
 .context-photo img { width: 100%; height: auto; border-radius: 14px; }
 .context-photo figcaption { margin-top: 8px; color: var(--muted); font-size: .85rem; }
 .focus-photos figure { display: none; }
-.focus-areas[data-scene="0"] figure:nth-child(1),
-.focus-areas[data-scene="1"] figure:nth-child(2),
-.focus-areas[data-scene="2"] figure:nth-child(3) { display: block; }
+.focus-photos figure.is-active { display: block; }
 .illustrated-card { padding: 0; overflow: hidden; }
 .illustrated-card img { border-radius: 0; }
 .illustrated-card > div { padding: 17px 21px 22px; }
