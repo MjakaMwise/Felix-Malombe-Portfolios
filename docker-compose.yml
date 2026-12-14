@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: felixportfolio:latest
+    container_name: felixportfolio_app
+    restart: unless-stopped
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
