@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Felix Malombe website",
+  "description": "The whole website: site-wide settings, then every page as an ordered list of sections. The HTML pages are generated from this file.",
+  "type": "object",
+  "required": ["site", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "site": {
+      "title": "Site settings",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "brandSubtitle", "tagline", "email", "bookButton", "copyright"],
+      "properties": {
+        "name": { "title": "Name", "type": "string", "minLength": 1 },
+        "brandSubtitle": { "title": "Logo subtitle", "type": "string" },
+        "tagline": { "title": "Footer tagline", "type": "string" },
+        "bookButton": { "title": "Header button text", "description": "The button at the top right of every page. It opens the contact page.", "type": "string" },
+        "email": { "title": "Email address", "description": "Used for every “Email Felix” link and the contact form.", "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
+        "linkedin": { "title": "LinkedIn URL", "description": "Leave empty to hide.", "type": "string", "format": "uri" },
+        "newsletter": { "title": "Newsletter URL", "description": "Leave empty to hide.", "type": "string", "format": "uri" },
+        "xHandle": { "title": "X (Twitter) handle", "description": "Without the @. Leave empty to hide.", "type": "string" },
+        "shareImage": { "title": "Social share image URL", "description": "Full web address of the picture shown when a page is shared on social media.", "type": "string", "format": "uri" },
+        "copyright": { "title": "Copyright line", "type": "string" },
+        "cv": {
+          "title": "Printable CV (leadership-cv.html)",
+          "description": "Built from the “list” blocks of the profile tabs named below.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subtitle", "sections"],
+          "properties": {
+            "subtitle": { "title": "Subtitle", "type": "string" },
+            "sections": {
+              "title": "CV sections",
+              "type": "array",
+              "x-summary": "heading",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["heading", "tab"],
+                "properties": {
+                  "heading": { "title": "Heading", "type": "string" },
+                  "tab": { "title": "Tab id to copy lists from", "description": "The id of a tab in a “tabs” section, for example “leadership”.", "type": "string", "pattern": "^[a-z0-9-]+$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pages": {
+      "title": "Pages",
+      "description": "Every page of the site. The first page must be index.html (the home page).",
+      "type": "array",
+      "minItems": 1,
+      "x-summary": "navLabel",
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "page": {
+      "title": "Page",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "navLabel", "metaTitle", "metaDescription", "sections"],
+      "properties": {
+        "file": { "title": "File name", "description": "Lowercase letters, digits and hyphens, ending in .html, for example “speaking.html”.", "type": "string", "pattern": "^[a-z0-9-]+\\.html$" },
+        "navLabel": { "title": "Menu label", "description": "Name in the top and footer menus. Leave empty to keep the page out of the menus.", "type": "string" },
+        "metaTitle": { "title": "Browser tab title", "type": "string", "minLength": 1 },
+        "metaDescription": { "title": "Search engine description", "type": "string", "x-widget": "textarea" },
+        "fullScreenSections": { "title": "Full-screen sections", "description": "Show each section as a tall full-screen panel, as on the home page.", "type": "boolean" },
+        "sections": {
+          "title": "Sections",
+          "description": "Shown top to bottom in this order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    },
+    "section": {
+      "title": "Section",
+      "oneOf": [
+        { "$ref": "#/$defs/hero" }, { "$ref": "#/$defs/intro" }, { "$ref": "#/$defs/focus" },
+        { "$ref": "#/$defs/cards" }, { "$ref": "#/$defs/services" }, { "$ref": "#/$defs/list" },
+        { "$ref": "#/$defs/text" }, { "$ref": "#/$defs/features" }, { "$ref": "#/$defs/cta" },
+        { "$ref": "#/$defs/contact" }, { "$ref": "#/$defs/tabs" }
+      ]
+    },
+    "block": {
+      "title": "Block",
+      "oneOf": [
+        { "$ref": "#/$defs/paragraphBlock" }, { "$ref": "#/$defs/cardsBlock" }, { "$ref": "#/$defs/listBlock" },
+        { "$ref": "#/$defs/featuresBlock" }, { "$ref": "#/$defs/buttonsBlock" }
+      ]
+    },
+    "id": { "title": "Anchor id", "description": "Optional. Lowercase letters, digits and hyphens; lets links jump to this section with #id.", "type": "string", "pattern": "^([a-z][a-z0-9-]*)?$" },
+    "image": {
+      "title": "Image",
+      "type": "object",
+      "x-widget": "image",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "title": "File", "description": "A path inside the site, such as “assets/photo.jpeg”, or empty for no image.", "type": "string", "pattern": "^(assets/[A-Za-z0-9._/-]+)?$" },
+        "alt": { "title": "Description for screen readers", "type": "string" }
+      }
+    },
+    "button": {
+      "title": "Button",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url", "style"],
+      "properties": {
+        "label": { "title": "Text", "type": "string", "minLength": 1 },
+        "url": { "title": "Link", "description": "A page of this site (“contact.html”, “profile.html#portfolio”), a web address, or “mailto:…”.", "type": "string", "minLength": 1 },
+        "style": { "title": "Style", "type": "string", "enum": ["pill", "link"], "x-enumLabels": ["Filled button", "Text link"] },
+        "download": { "title": "Download as file name", "description": "Optional. Makes the browser download the link instead of opening it.", "type": "string" }
+      }
+    },
+    "linkLabel": { "title": "Link text", "type": "string" },
+    "linkUrl": { "title": "Link URL", "description": "Leave empty for no link.", "type": "string" },
+    "card": {
+      "title": "Card",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": {
+        "title": { "title": "Title", "type": "string" },
+        "text": { "title": "Text", "type": "string", "x-widget": "textarea" },
+        "image": { "$ref": "#/$defs/image", "title": "Photo (optional)" },
+        "linkLabel": { "$ref": "#/$defs/linkLabel" },
+        "linkUrl": { "$ref": "#/$defs/linkUrl" }
+      }
+    },
+    "row": {
+      "title": "List item",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": {
+        "title": { "title": "Title", "type": "string" },
+        "text": { "title": "Detail", "type": "string" },
+        "linkLabel": { "$ref": "#/$defs/linkLabel" },
+        "linkUrl": { "$ref": "#/$defs/linkUrl" },
+        "tag": { "title": "Note on the right", "description": "For example dates (“Aug 2025 – Present”) or “Award”.", "type": "string" }
+      }
+    },
+    "feature": {
+      "title": "Featured link",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": {
+        "title": { "title": "Title", "type": "string" },
+        "text": { "title": "Text", "type": "string", "x-widget": "textarea" },
+        "list": { "title": "Bullet points", "type": "array", "items": { "type": "string" } },
+        "linkLabel": { "$ref": "#/$defs/linkLabel" },
+        "linkUrl": { "$ref": "#/$defs/linkUrl" }
+      }
+    },
+    "hero": {
+      "title": "Hero (large name and portrait)",
+      "description": "The big opening of the home page. Use at most once, as the first section.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "text", "image"],
+      "properties": {
+        "type": { "const": "hero" },
+        "title": { "title": "Heading", "type": "string" },
+        "text": { "title": "Subheading", "type": "string" },
+        "image": { "$ref": "#/$defs/image", "title": "Portrait (a cut-out PNG works best)" }
+      }
+    },
+    "intro": {
+      "title": "Page header",
+      "description": "Coloured band at the top of an inner page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading"],
+      "properties": {
+        "type": { "const": "intro" },
+        "eyebrow": { "title": "Small label above the heading", "type": "string" },
+        "heading": { "title": "Heading", "type": "string" },
+        "lede": { "title": "Introduction", "type": "string", "x-widget": "textarea" }
+      }
+    },
+    "focus": {
+      "title": "Switcher (buttons that change text and photo)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "items"],
+      "properties": {
+        "type": { "const": "focus" },
+        "id": { "$ref": "#/$defs/id" },
+        "heading": { "title": "Heading", "type": "string" },
+        "items": {
+          "title": "Options",
+          "type": "array",
+          "minItems": 1,
+          "x-summary": "label",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "title", "text", "image"],
+            "properties": {
+              "label": { "title": "Button label", "type": "string" },
+              "title": { "title": "Title", "type": "string" },
+              "text": { "title": "Description", "type": "string", "x-widget": "textarea" },
+              "image": { "$ref": "#/$defs/image", "title": "Photo" },
+              "caption": { "title": "Photo caption", "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "cards": {
+      "title": "Cards",
+      "description": "A grid of cards, with or without photos.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "cards"],
+      "properties": {
+        "type": { "const": "cards" },
+        "id": { "$ref": "#/$defs/id" },
+        "eyebrow": { "title": "Small label above the heading", "type": "string" },
+        "heading": { "title": "Heading", "type": "string" },
+        "lede": { "title": "Introduction", "type": "string", "x-widget": "textarea" },
+        "tint": { "title": "Tinted background", "type": "boolean" },
+        "cards": { "title": "Cards", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/card" } }
+      }
+    },
+    "services": {
+      "title": "Services with prices",
+      "description": "Each service also becomes an option in the contact form, in order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "services" },
+        "id": { "$ref": "#/$defs/id" },
+        "items": {
+          "title": "Services",
+          "type": "array",
+          "x-summary": "title",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text"],
+            "properties": {
+              "title": { "title": "Title", "type": "string" },
+              "text": { "title": "Description", "type": "string", "x-widget": "textarea" },
+              "price": { "title": "Starting price", "description": "For example “USD 500 / session”. Leave empty to hide.", "type": "string" },
+              "details": { "title": "Small print", "type": "string" }
+            }
+          }
+        },
+        "note": { "title": "Note under the services", "type": "string", "x-widget": "textarea" }
+      }
+    },
+    "list": {
+      "title": "List",
+      "description": "Rows with a title, a detail and a note on the right, such as jobs or awards.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "items"],
+      "properties": {
+        "type": { "const": "list" },
+        "id": { "$ref": "#/$defs/id" },
+        "eyebrow": { "title": "Small label above the heading", "type": "string" },
+        "heading": { "title": "Heading", "type": "string" },
+        "tint": { "title": "Tinted background", "type": "boolean" },
+        "items": { "title": "Items", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/row" } }
+      }
+    },
+    "text": {
+      "title": "Text",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "text"],
+      "properties": {
+        "type": { "const": "text" },
+        "id": { "$ref": "#/$defs/id" },
+        "eyebrow": { "title": "Small label above the heading", "type": "string" },
+        "heading": { "title": "Heading", "type": "string" },
+        "text": { "title": "Text", "type": "string", "x-widget": "textarea" },
+        "tint": { "title": "Tinted background", "type": "boolean" }
+      }
+    },
+    "features": {
+      "title": "Featured links",
+      "description": "Two-column boxes, each with text, optional bullet points and a link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "items"],
+      "properties": {
+        "type": { "const": "features" },
+        "id": { "$ref": "#/$defs/id" },
+        "heading": { "title": "Heading", "type": "string" },
+        "items": { "title": "Boxes", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/feature" } }
+      }
+    },
+    "cta": {
+      "title": "Call to action",
+      "description": "A heading with buttons, and an optional photo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "heading", "buttons"],
+      "properties": {
+        "type": { "const": "cta" },
+        "id": { "$ref": "#/$defs/id" },
+        "eyebrow": { "title": "Small label above the heading", "type": "string" },
+        "heading": { "title": "Heading", "type": "string" },
+        "lede": { "title": "Text", "type": "string", "x-widget": "textarea" },
+        "tint": { "title": "Tinted background", "type": "boolean" },
+        "buttons": { "title": "Buttons", "type": "array", "x-summary": "label", "items": { "$ref": "#/$defs/button" } },
+        "image": { "$ref": "#/$defs/image", "title": "Photo (optional)" }
+      }
+    },
+    "contact": {
+      "title": "Contact details and enquiry form",
+      "description": "The form’s options are every service from “Services” sections, then the extra types below.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "detailsHeading", "formHeading"],
+      "properties": {
+        "type": { "const": "contact" },
+        "id": { "$ref": "#/$defs/id" },
+        "detailsHeading": { "title": "Contact details heading", "type": "string" },
+        "formHeading": { "title": "Form heading", "type": "string" },
+        "otherEnquiryTypes": { "title": "Extra enquiry types", "type": "array", "items": { "type": "string" } },
+        "briefHelp": { "title": "Help text under the message box", "type": "string" }
+      }
+    },
+    "tabs": {
+      "title": "Tabs",
+      "description": "A row of tab buttons; each tab shows its own heading and blocks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "tabs"],
+      "properties": {
+        "type": { "const": "tabs" },
+        "tabs": {
+          "title": "Tabs",
+          "type": "array",
+          "minItems": 1,
+          "x-summary": "label",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "heading", "blocks"],
+            "properties": {
+              "id": { "title": "Tab id", "description": "Lowercase letters, digits and hyphens. Used in links such as profile.html#portfolio.", "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "label": { "title": "Tab button label", "type": "string" },
+              "heading": { "title": "Heading", "type": "string" },
+              "blocks": { "title": "Blocks", "type": "array", "items": { "$ref": "#/$defs/block" } }
+            }
+          }
+        }
+      }
+    },
+    "paragraphBlock": {
+      "title": "Paragraph",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": { "type": { "const": "paragraph" }, "text": { "title": "Text", "type": "string", "x-widget": "textarea" } }
+    },
+    "cardsBlock": {
+      "title": "Cards",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "cards"],
+      "properties": { "type": { "const": "cards" }, "cards": { "title": "Cards", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/card" } } }
+    },
+    "listBlock": {
+      "title": "List",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": { "type": { "const": "list" }, "items": { "title": "Items", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/row" } } }
+    },
+    "featuresBlock": {
+      "title": "Featured links",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": { "type": { "const": "features" }, "items": { "title": "Boxes", "type": "array", "x-summary": "title", "items": { "$ref": "#/$defs/feature" } } }
+    },
+    "buttonsBlock": {
+      "title": "Buttons",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "buttons"],
+      "properties": { "type": { "const": "buttons" }, "buttons": { "title": "Buttons", "type": "array", "x-summary": "label", "items": { "$ref": "#/$defs/button" } } }
+    }
+  }
+}

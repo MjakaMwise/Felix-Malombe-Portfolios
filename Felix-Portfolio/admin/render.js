@@ -5,106 +5,151 @@ const esc = (value = '') => String(value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const has = value => typeof value === 'string' && value.trim() !== '';
+const handle = x => (x || '').replace(/^@/, '');
 
 const link = (label, url) => has(url) ? `<a href="${esc(url)}">${esc(label || url)} ↗</a>` : '';
+const withLink = (text, x, sep = ' ') => [esc(text), link(x.linkLabel, x.linkUrl)].filter(Boolean).join(sep);
 
-const PAGES = [
-  ['index.html', 'Home'],
-  ['profile.html', 'Profile'],
-  ['engage.html', 'Engage Felix'],
-  ['contact.html', 'Contact'],
-];
+const eyebrow = s => has(s.eyebrow) ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : '';
+const lede = text => has(text) ? `<p class="lede">${esc(text)}</p>` : '';
 
-const navLinks = current => PAGES
-  .map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`)
-  .join('');
+const photo = (img, caption, cls = '') => img && has(img.src)
+  ? `<figure class="context-photo${cls}"><img src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" width="752" height="423">${has(caption) ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`
+  : '';
 
-function layout(c, file, { title, description }, main) {
+const button = b => `<a class="${b.style === 'pill' ? 'pill' : 'text-link'}" href="${esc(b.url)}"${has(b.download) ? ` download="${esc(b.download)}"` : ''}>${esc(b.label)}${has(b.download) ? '' : ' ↗'}</a>`;
+const buttons = list => (list || []).length ? `<div class="engagement-actions">${list.map(button).join('')}</div>` : '';
+
+const card = x => has(x.image?.src)
+  ? `<article class="card illustrated-card">${photo(x.image)}<div><h3>${esc(x.title)}</h3><p>${withLink(x.text, x)}</p></div></article>`
+  : `<article class="card"><h3>${esc(x.title)}</h3><p>${withLink(x.text, x)}</p></article>`;
+const cardGrid = cards => `<div class="grid">${(cards || []).map(card).join('')}</div>`;
+
+const row = x => `<article class="row"><div><h3>${esc(x.title)}</h3><p>${withLink(x.text, x, ' · ')}</p></div><span>${esc(x.tag)}</span></article>`;
+const rows = items => (items || []).map(row).join('');
+
+const features = items => `<div class="media-links">${(items || []).map(f => {
+  const bullets = (f.list || []).filter(has);
+  return `<article><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${bullets.length ? `<ul>${bullets.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${link(f.linkLabel, f.linkUrl)}</article>`;
+}).join('')}</div>`;
+
+// A section as a band across the page: plain, or tinted, and a full-screen panel on pages that ask for it.
+function band(sec, ctx, inner, extra = '') {
+  const id = has(sec.id) ? ` id="${esc(sec.id)}"` : '';
+  const panel = ctx.page.fullScreenSections ? ' home-panel' : '';
+  return sec.tint
+    ? `<section class="tint${panel}"${id}><div class="shell section${extra}">${inner}</div></section>`
+    : `<section class="shell section${extra}${panel}"${id}>${inner}</section>`;
+}
+
+const sections = {
+  hero(sec, ctx) {
+    const next = ctx.page.sections[ctx.index + 1];
+    const target = next ? (has(next.id) ? next.id : `section-${ctx.index + 2}`) : '';
+    return `
+<section class="hero" aria-labelledby="hero-title"><div class="shell hero-inner">
+<div class="hero-copy"><h1 id="hero-title">${esc(sec.title)}</h1><p>${esc(sec.text)}</p></div>
+${has(sec.image?.src) ? `<figure class="portrait"><img src="${esc(sec.image.src)}" alt="${esc(sec.image.alt)}" fetchpriority="high"></figure>` : ''}
+${target ? `<a class="hero-scroll" href="#${esc(target)}" aria-label="Scroll down to ${esc(next.heading || 'the next section')}"></a>` : ''}
+</div></section>`;
+  },
+  intro: sec => `<div class="intro"><div class="shell">${eyebrow(sec)}<h1>${esc(sec.heading)}</h1>${lede(sec.lede)}</div></div>`,
+  focus(sec, ctx) {
+    const items = sec.items || [];
+    const first = items[0] || {};
+    const id = has(sec.id) ? sec.id : `section-${ctx.index + 1}`;
+    const panel = ctx.page.fullScreenSections ? 'home-panel ' : '';
+    return `
+<section class="${panel}focus-panel" id="${esc(id)}" aria-labelledby="${esc(id)}-title">
+<div class="shell section focus-areas" data-scene="0">
+<div class="focus-content"><h2 id="${esc(id)}-title">${esc(sec.heading)}</h2>
+<div class="switcher" aria-label="Explore ${esc(sec.heading)}">${items.map((a, i) => `<button type="button" data-slide="${i}" data-title="${esc(a.title)}" data-text="${esc(a.text)}" aria-pressed="${i === 0}">${esc(a.label)}</button>`).join('')}</div>
+<div class="scene-copy" aria-live="polite"><h3>${esc(first.title)}</h3><p>${esc(first.text)}</p></div></div>
+<div class="focus-photos">${items.map((a, i) => photo(a.image, a.caption, i === 0 ? ' is-active' : '')).join('')}</div>
+</div></section>`;
+  },
+  cards: (sec, ctx) => band(sec, ctx, `${eyebrow(sec)}<h2>${esc(sec.heading)}</h2>${lede(sec.lede)}${cardGrid(sec.cards)}`),
+  list: (sec, ctx) => band(sec, ctx, `${eyebrow(sec)}<h2>${esc(sec.heading)}</h2>${rows(sec.items)}`),
+  text: (sec, ctx) => band(sec, ctx, `${eyebrow(sec)}<h2>${esc(sec.heading)}</h2>${lede(sec.text)}`),
+  features: (sec, ctx) => band(sec, ctx, `<h2>${esc(sec.heading)}</h2>${features(sec.items)}`),
+  services(sec, ctx) {
+    const inner = `<div class="grid service-grid">${(sec.items || []).map(x => {
+      const n = ctx.services.indexOf(x) + 1;
+      return `<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${has(x.price) ? `<p class="price"><small>Starting from</small> ${esc(x.price)}</p>` : ''}${has(x.details) ? `<p>${esc(x.details)}</p>` : ''}<a class="text-link" href="contact.html?engagement=${n}">Enquire ↗</a></article>`;
+    }).join('')}</div>${has(sec.note) ? `<p class="note">${esc(sec.note)}</p>` : ''}`;
+    return band(sec, ctx, inner);
+  },
+  cta(sec, ctx) {
+    const text = `${eyebrow(sec)}<h2>${esc(sec.heading)}</h2>${lede(sec.lede)}`;
+    const inner = has(sec.image?.src)
+      ? `<div>${text}${buttons(sec.buttons)}</div>${photo(sec.image)}`
+      : `<div>${text}</div>${(sec.buttons || []).map(button).join('')}`;
+    return band(sec, ctx, inner, ' closing');
+  },
+  contact(sec, ctx) {
+    const s = ctx.site;
+    const types = [...ctx.services.map(x => x.title), ...(sec.otherEnquiryTypes || []).filter(has)];
+    const details = [
+      `<a href="mailto:${esc(s.email)}">Email <span>${esc(s.email)} ↗</span></a>`,
+      has(s.linkedin) ? `<a href="${esc(s.linkedin)}">LinkedIn <span>${esc(s.name)} ↗</span></a>` : '',
+      has(s.newsletter) ? `<a href="${esc(s.newsletter)}">Newsletter <span>Lead &amp; Learn ↗</span></a>` : '',
+      has(s.xHandle) ? `<a href="https://twitter.com/${esc(handle(s.xHandle))}">X <span>@${esc(handle(s.xHandle))} ↗</span></a>` : '',
+    ].join('');
+    return `
+<section class="shell section contact"${has(sec.id) ? ` id="${esc(sec.id)}"` : ''}><div><p class="eyebrow">CONTACT DETAILS</p><h2>${esc(sec.detailsHeading)}</h2><div class="contact-links">${details}</div></div>
+<form id="enquiry" data-email="${esc(s.email)}"><h2>${esc(sec.formHeading)}</h2><label for="type">Engagement type</label><select id="type" name="type" required><option value="">Choose an engagement</option>${types.map((t, i) => `<option value="${i + 1}">${esc(t)}</option>`).join('')}</select><label for="org">Organisation</label><input id="org" name="org" autocomplete="organization" required><label for="brief">What are you planning?</label><textarea id="brief" name="brief" rows="5" required aria-describedby="brief-help"></textarea><p id="brief-help">${esc(sec.briefHelp)}</p><button class="pill" type="submit">Open email draft ↗</button><p class="note">Opens your email app with the details filled in.${has(s.linkedin) ? ` You can also <a href="${esc(s.linkedin)}">message Felix on LinkedIn ↗</a>.` : ''}</p></form></section>`;
+  },
+  tabs: sec => `<nav class="shell jumps" aria-label="Page sections">${sec.tabs.map(t => `<a href="#${esc(t.id)}">${esc(t.label)}</a>`).join('')}</nav>`
+    + sec.tabs.map(t => `<section class="shell section profile-block" id="${esc(t.id)}"><h2>${esc(t.heading)}</h2>${(t.blocks || []).map(block).join('')}</section>`).join(''),
+};
+
+function block(b) {
+  switch (b.type) {
+    case 'paragraph': return lede(b.text);
+    case 'cards': return cardGrid(b.cards);
+    case 'list': return rows(b.items);
+    case 'features': return features(b.items);
+    case 'buttons': return buttons(b.buttons);
+    default: return '';
+  }
+}
+
+function layout(c, page, main) {
   const s = c.site;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${esc(s.shareImage)}"><meta property="og:type" content="website"><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><script defer src="assets/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><div class="shell mast"><a class="brand" href="index.html" aria-label="${esc(s.name)}, home"><img src="assets/mark.svg" alt="" width="42" height="42"><span>${esc(s.name)}<small>${esc(s.brandSubtitle)}</small></span></a><button class="menu" aria-expanded="false" aria-controls="main-nav">Menu</button><nav id="main-nav" aria-label="Main navigation">${navLinks(file)}</nav><a class="pill top-book" href="contact.html">${esc(s.bookButton)} <span aria-hidden="true">↗</span></a></div></header><main id="main">${main}</main><footer><div class="shell foot"><div><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="42" height="42">${esc(s.name)}</a><p>${esc(s.tagline)}</p></div><nav aria-label="Footer navigation">${navLinks(file)}</nav><div><a href="mailto:${esc(s.email)}">Email Felix ↗</a>${link('LinkedIn', s.linkedin)}${link('Lead & Learn', s.newsletter)}</div><small>${esc(s.copyright)}</small></div></footer></body></html>
+  const nav = c.pages.filter(p => has(p.navLabel))
+    .map(p => `<a href="${esc(p.file)}"${p.file === page.file ? ' aria-current="page"' : ''}>${esc(p.navLabel)}</a>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.metaTitle)}</title><meta name="description" content="${esc(page.metaDescription)}"><meta property="og:title" content="${esc(page.metaTitle)}"><meta property="og:description" content="${esc(page.metaDescription)}">${has(s.shareImage) ? `<meta property="og:image" content="${esc(s.shareImage)}">` : ''}<meta property="og:type" content="website"><link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><script defer src="assets/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><div class="shell mast"><a class="brand" href="index.html" aria-label="${esc(s.name)}, home"><img src="assets/mark.svg" alt="" width="42" height="42"><span>${esc(s.name)}<small>${esc(s.brandSubtitle)}</small></span></a><button class="menu" aria-expanded="false" aria-controls="main-nav">Menu</button><nav id="main-nav" aria-label="Main navigation">${nav}</nav><a class="pill top-book" href="contact.html">${esc(s.bookButton)} <span aria-hidden="true">↗</span></a></div></header><main id="main">${main}</main><footer><div class="shell foot"><div><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="42" height="42">${esc(s.name)}</a><p>${esc(s.tagline)}</p></div><nav aria-label="Footer navigation">${nav}</nav><div><a href="mailto:${esc(s.email)}">Email Felix ↗</a>${link('LinkedIn', s.linkedin)}${link('Lead & Learn', s.newsletter)}</div><small>${esc(s.copyright)}</small></div></footer></body></html>
 `;
 }
 
-const intro = p => `<div class="intro"><div class="shell"><p class="eyebrow">${esc(p.eyebrow)}</p><h1>${esc(p.heading)}</h1><p class="lede">${esc(p.lede)}</p></div></div>`;
-
-const photo = (img, caption) => img && has(img.src)
-  ? `<figure class="context-photo"><img src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" width="752" height="423">${has(caption) ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`
-  : '';
-
-const card = (x, extra = '') => `<article class="card"><h3>${esc(x.title)}</h3><p>${[esc(x.text), link(x.linkLabel, x.linkUrl)].filter(Boolean).join(' ')}</p>${extra}</article>`;
-
-const row = (title, text, tag = '') => `<article class="row"><div><h3>${esc(title)}</h3><p>${text}</p></div><span>${esc(tag)}</span></article>`;
-
-function home(c) {
-  const h = c.home;
-  const areas = h.focusAreas || [];
-  const first = areas[0] || {};
-  const main = `
-<section class="hero" aria-labelledby="hero-title"><div class="shell hero-inner">
-<div class="hero-copy"><h1 id="hero-title">${esc(h.heroTitle)}</h1><p>${esc(h.heroText)}</p></div>
-<figure class="portrait"><img src="${esc(h.portrait.src)}" alt="${esc(h.portrait.alt)}" fetchpriority="high"></figure>
-<a class="hero-scroll" href="#areas-of-focus" aria-label="Scroll down to ${esc(h.focusHeading)}"></a>
-</div></section>
-<section class="home-panel focus-panel" id="areas-of-focus" aria-labelledby="focus-title">
-<div class="shell section focus-areas" data-scene="0">
-<div class="focus-content"><h2 id="focus-title">${esc(h.focusHeading)}</h2>
-<div class="switcher" aria-label="Explore focus areas">${areas.map((a, i) => `<button type="button" data-slide="${i}" data-title="${esc(a.title)}" data-text="${esc(a.text)}" aria-pressed="${i === 0}">${esc(a.label)}</button>`).join('')}</div>
-<div class="scene-copy" aria-live="polite"><h3>${esc(first.title)}</h3><p>${esc(first.text)}</p></div></div>
-<div class="focus-photos">${areas.map((a, i) => photo(a.image, a.caption).replace('<figure class="context-photo">', `<figure class="context-photo${i === 0 ? ' is-active' : ''}">`)).join('')}</div>
-</div></section>
-<section class="shell section home-panel"><p class="eyebrow">${esc(h.trackRecord.eyebrow)}</p><h2>${esc(h.trackRecord.heading)}</h2><div class="grid">${h.trackRecord.cards.map(x => `<article class="card illustrated-card">${photo(x.image)}<div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div></article>`).join('')}</div></section>
-<section class="tint home-panel"><div class="shell section"><p class="eyebrow">${esc(h.partnerships.eyebrow)}</p><h2>${esc(h.partnerships.heading)}</h2><p class="lede">${esc(h.partnerships.lede)}</p><div class="grid">${h.partnerships.cards.map(x => card(x)).join('')}</div></div></section>
-<section class="shell section closing home-panel"><div><p class="eyebrow">${esc(h.closing.eyebrow)}</p><h2>${esc(h.closing.heading)}</h2><p class="lede">${esc(h.closing.lede)}</p><div class="engagement-actions"><a class="pill" href="contact.html">${esc(h.closing.primaryButton)} ↗</a><a class="text-link" href="engage.html">${esc(h.closing.secondaryLink)} ↗</a></div></div>${photo(h.closing.image)}</section>`;
-  return layout(c, 'index.html', { title: h.metaTitle, description: h.metaDescription }, main);
-}
-
-function profile(c) {
-  const p = c.profile;
-  const v = p.publicVoice;
-  const main = `${intro(p)}<nav class="shell jumps" aria-label="Profile sections"><a href="#overview">Overview</a><a href="#leadership">Leadership CV</a><a href="#portfolio">Portfolio</a><a href="#public-voice">Public voice</a><a href="#recognition">Recognition</a><a href="#credentials">Credentials</a></nav>`
-    + `<section class="shell section profile-block" id="overview"><h2>${esc(p.overview.heading)}</h2><p class="lede">${esc(p.overview.text)}</p></section>`
-    + `<section class="shell section profile-block" id="leadership"><h2>${esc(p.leadership.heading)}</h2><div class="engagement-actions"><a class="pill" href="leadership-cv.html">View CV ↗</a><a class="text-link" href="leadership-cv.html" download="felix-malombe-leadership-cv.html">Download CV (HTML)</a></div>${p.leadership.roles.map(r => row(r.organisation, esc(r.role), r.dates)).join('')}</section>`
-    + `<section class="shell section profile-block" id="portfolio"><h2>${esc(p.portfolio.heading)}</h2><div class="grid">${p.portfolio.cards.map(x => card(x)).join('')}</div></section>`
-    + `<section class="shell section profile-block" id="public-voice"><h2>${esc(v.heading)}</h2><div class="grid">${v.cards.map(x => card(x)).join('')}</div><div class="media-links">${v.features.map(f => `<article><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${(f.list || []).filter(has).length ? `<ul>${f.list.filter(has).map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${link(f.linkLabel, f.linkUrl)}</article>`).join('')}</div></section>`
-    + `<section class="shell section profile-block" id="recognition"><h2>${esc(p.recognition.heading)}</h2>${p.recognition.items.map(r => row(r.title, [esc(r.text), link(r.linkLabel, r.linkUrl)].filter(Boolean).join(' · '), r.tag)).join('')}</section>`
-    + `<section class="shell section profile-block" id="credentials"><h2>${esc(p.credentials.heading)}</h2>${p.credentials.items.map(r => row(r.institution, esc(r.qualification))).join('')}</section>`;
-  return layout(c, 'profile.html', { title: p.metaTitle, description: p.metaDescription }, main);
-}
-
-function engage(c) {
-  const e = c.engage;
-  const main = `${intro(e)}<section class="shell section"><div class="grid service-grid">${e.services.map((x, i) => `<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${has(x.price) ? `<p class="price"><small>Starting from</small> ${esc(x.price)}</p>` : ''}${has(x.details) ? `<p>${esc(x.details)}</p>` : ''}<a class="text-link" href="contact.html?engagement=${i + 1}">Enquire ↗</a></article>`).join('')}</div>${has(e.note) ? `<p class="note">${esc(e.note)}</p>` : ''}</section><section class="tint"><div class="shell section closing"><div><p class="eyebrow">${esc(e.closing.eyebrow)}</p><h2>${esc(e.closing.heading)}</h2></div><a class="pill" href="contact.html">${esc(e.closing.button)} ↗</a><a class="text-link" href="mailto:${esc(c.site.email)}">Email Felix ↗</a></div></section>`;
-  return layout(c, 'engage.html', { title: e.metaTitle, description: e.metaDescription }, main);
-}
-
-function contact(c) {
-  const k = c.contact;
-  const s = c.site;
-  const types = [...c.engage.services.map(x => x.title), ...(k.otherEnquiryTypes || []).filter(has)];
-  const details = [
-    `<a href="mailto:${esc(s.email)}">Email <span>${esc(s.email)} ↗</span></a>`,
-    has(s.linkedin) ? `<a href="${esc(s.linkedin)}">LinkedIn <span>${esc(s.name)} ↗</span></a>` : '',
-    has(s.newsletter) ? `<a href="${esc(s.newsletter)}">Newsletter <span>Lead &amp; Learn ↗</span></a>` : '',
-    has(s.xHandle) ? `<a href="https://twitter.com/${esc(s.xHandle.replace(/^@/, ''))}">X <span>@${esc(s.xHandle.replace(/^@/, ''))} ↗</span></a>` : '',
-  ].join('');
-  const main = `${intro(k)}
-<section class="shell section contact"><div><p class="eyebrow">CONTACT DETAILS</p><h2>${esc(k.detailsHeading)}</h2><div class="contact-links">${details}</div></div>
-<form id="enquiry" data-email="${esc(s.email)}"><h2>${esc(k.formHeading)}</h2><label for="type">Engagement type</label><select id="type" name="type" required><option value="">Choose an engagement</option>${types.map((t, i) => `<option value="${i + 1}">${esc(t)}</option>`).join('')}</select><label for="org">Organisation</label><input id="org" name="org" autocomplete="organization" required><label for="brief">What are you planning?</label><textarea id="brief" name="brief" rows="5" required aria-describedby="brief-help"></textarea><p id="brief-help">${esc(k.briefHelp)}</p><button class="pill" type="submit">Open email draft ↗</button><p class="note">Opens your email app with the details filled in.${has(s.linkedin) ? ` You can also <a href="${esc(s.linkedin)}">message Felix on LinkedIn ↗</a>.` : ''}</p></form></section>`;
-  return layout(c, 'contact.html', { title: k.metaTitle, description: k.metaDescription }, main);
+function page(c, pg, services) {
+  const main = pg.sections.map((sec, index) => {
+    const render = sections[sec.type];
+    if (!render) return '';
+    // Sections without an id get one from their position, so the hero's scroll button has somewhere to go.
+    const s = has(sec.id) || ['hero', 'intro', 'tabs', 'focus', 'contact'].includes(sec.type) ? sec : { ...sec, id: `section-${index + 1}` };
+    return render(s, { page: pg, index, site: c.site, services });
+  }).join('\n');
+  return layout(c, pg, main);
 }
 
 function cv(c) {
-  const p = c.profile;
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leadership CV | ${esc(c.site.name)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 22px;color:#1c2c23}section{break-inside:avoid}article{margin:1rem 0}h3,p{margin:.3rem 0}article span{color:#46534c;font-size:.85rem}</style><main><h1>${esc(c.site.name)}</h1><p>Leadership CV · Career and credentials from the public profile</p><section><h2>Leadership experience</h2>${p.leadership.roles.map(r => row(r.organisation, esc(r.role), r.dates)).join('')}</section><section><h2>Education and credentials</h2>${p.credentials.items.map(r => row(r.institution, esc(r.qualification))).join('')}</section></main></html>
+  const cvSettings = c.site.cv;
+  const tabs = c.pages.flatMap(p => p.sections.filter(s => s.type === 'tabs').flatMap(s => s.tabs));
+  const parts = (cvSettings?.sections || []).map(part => {
+    const tab = tabs.find(t => t.id === part.tab);
+    const items = (tab?.blocks || []).filter(b => b.type === 'list').flatMap(b => b.items);
+    return `<section><h2>${esc(part.heading)}</h2>${items.map(x => `<article class="row"><div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div><span>${esc(x.tag)}</span></article>`).join('')}</section>`;
+  }).join('');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leadership CV | ${esc(c.site.name)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 22px;color:#1c2c23}section{break-inside:avoid}article{margin:1rem 0}h3,p{margin:.3rem 0}article span{color:#46534c;font-size:.85rem}</style><main><h1>${esc(c.site.name)}</h1><p>${esc(cvSettings?.subtitle)}</p>${parts}</main></html>
 `;
 }
 
 export function renderSite(content) {
-  return {
-    'index.html': home(content),
-    'profile.html': profile(content),
-    'engage.html': engage(content),
-    'contact.html': contact(content),
-    'leadership-cv.html': cv(content),
-  };
+  // Every service on the site, in page order: the contact form lists them, and each "Enquire" link names its number.
+  const services = content.pages.flatMap(p => p.sections.filter(s => s.type === 'services').flatMap(s => s.items || []));
+  const out = {};
+  for (const pg of content.pages) out[pg.file] = page(content, pg, services);
+  if (content.site.cv) out['leadership-cv.html'] = cv(content);
+  return out;
 }

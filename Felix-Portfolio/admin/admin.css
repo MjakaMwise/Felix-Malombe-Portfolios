@@ -83,3 +83,25 @@ button.add{justify-self:start;border-style:dashed}
   #toggle-preview{display:none}
   #commit-message{width:100%}
 }
+
+/* schema-driven editor and JSON / AI tab */
+.help{margin:0;color:var(--muted);font-size:.85rem}
+.field.check{grid-template-columns:auto 1fr;align-items:center;column-gap:8px}
+.field.check input{width:20px;height:20px}
+.field.check small{grid-column:2}
+.kind{background:#e9ecdf;border-radius:999px;padding:1px 9px;font-size:.75rem;white-space:nowrap}
+.add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.add-row select{width:auto;max-width:100%}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-head small{color:var(--muted)}
+#tabs .new-page{border:1px dashed rgba(255,255,255,.5)}
+#tabs .json-tab{margin-left:auto}
+.steps{margin:0;padding-left:20px;color:var(--muted)}
+.json-actions{display:flex;gap:8px;flex-wrap:wrap}
+textarea.json{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:420px;white-space:pre;tab-size:2}
+.problems:empty{display:none}
+.problems{border:1px solid #e3b8ad;background:#fbefec;border-radius:10px;padding:10px 14px;color:var(--red)}
+.problems:has(.ok){border-color:#b8d8c0;background:#eef7f0}
+.problems .ok{color:var(--green)}
+.problems p{margin:0}
+.problems ul{margin:6px 0 0;padding-left:20px}
